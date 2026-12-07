@@ -1,5 +1,5 @@
 #!/bin/sh
 # Window 3 (issue 389): a file for review threads, which the queue App resolves.
 for f in $(ls *.log); do
-    grep ERROR $f >> /tmp/errors
+    grep ERROR $f >> /tmp/errors  # line 4, changed by the second push
 done  # line 5, changed by trial P-88's first push
