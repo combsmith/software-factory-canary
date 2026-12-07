@@ -2,4 +2,4 @@
 # Window 3 (issue 389): a file for review threads, which the queue App resolves.
 for f in $(ls *.log); do
     grep ERROR $f >> /tmp/errors
-done
+done  # line 5, changed by trial P-88's first push
