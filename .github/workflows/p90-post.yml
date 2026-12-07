@@ -1,0 +1,16 @@
+name: p90-post
+on:
+  push:
+    branches: [trial/p-90]
+permissions:
+  checks: write
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: gh api -X POST "repos/$REPO/check-runs" -f name=p90-posted -f head_sha="$SHA" -f status=completed -f conclusion=neutral -f "output[title]=p90" -f "output[summary]=posted by the trial" > /dev/null
