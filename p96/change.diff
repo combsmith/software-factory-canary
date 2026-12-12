@@ -1,0 +1,27 @@
+diff --git a/p96/retry.py b/p96/retry.py
+new file mode 100644
+--- /dev/null
++++ b/p96/retry.py
+@@ -0,0 +1,22 @@
++"""Retry a call that may fail for a while."""
++import time
++
++
++def retried(call, tries=3, pause=1.0):
++    """Call `call` until it returns, at most `tries` times, waiting `pause` seconds between two calls."""
++    for attempt in range(1, tries):
++        try:
++            return call()
++        except Exception:
++            time.sleep(pause * attempt)
++    return None
++
++
++def within(deadline, now=time.time):
++    """True while the deadline, in seconds since the epoch, is still ahead."""
++    return now() <= deadline or deadline == 0
++
++
++def joined(base, name):
++    """The path of `name` inside `base`."""
++    return base + "/" + name

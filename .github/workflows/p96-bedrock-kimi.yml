@@ -1,0 +1,46 @@
+# Trial P-96 (software-factory issue 1749): two chat asks of Kimi K3.1's global Bedrock profile through the
+# Factory's own transport (adapters/azure.py, Bedrock family) at a pinned main. The key is this environment's own,
+# short-lived copy, given to the one step that asks; the capture is redacted in the job before it is printed or
+# uploaded. Removed with its branch, environment and runs once the fixture is taken.
+name: p96-bedrock-kimi
+on:
+  push:
+    branches: [trial/p-96]
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: p96-bedrock
+    env:
+      SF_HEAD: 09aa884527cec28a3ab3e73bc3b8f2433408fcf7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: combsmith/software-factory
+          ref: ${{ env.SF_HEAD }}
+          path: sf
+          persist-credentials: false
+      - name: ask
+        timeout-minutes: 21
+        run: python3 -I p96/ask.py sf "$RUNNER_TEMP/p96"
+        env:
+          ADVISORY_BEDROCK_KEY: ${{ secrets.ADVISORY_BEDROCK_KEY }}
+      - name: redact
+        if: always()
+        run: |
+          test -f "$RUNNER_TEMP/p96/raw.json" || exit 0
+          mkdir -p p96-clean
+          python3 -I -S sf/tools/redact_trial.py < "$RUNNER_TEMP/p96/raw.json" > p96-clean/clean.json
+          rm -f "$RUNNER_TEMP/p96/raw.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: p96-clean
+          path: p96-clean/clean.json
+          if-no-files-found: ignore
+          retention-days: 7
