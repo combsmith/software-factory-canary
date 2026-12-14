@@ -1,0 +1,28 @@
+# Platform trial P-97 (combsmith/software-factory#1818): does GitHub's 35-day ceiling on one workflow run count
+# from the run's creation or from a re-run's attempt? Attempt 1 skips `wait` and succeeds. A re-run near day 29
+# leaves `wait` on the environment p97-wait, whose reviewer answers nothing. No secret; each job is one echo.
+# DO NOT approve, reject, cancel or delete this run, and do not delete this branch, before the trial's last read.
+name: p97-run-ceiling
+
+on:
+  push:
+    branches: [trial/p-97]
+    paths: [.github/workflows/p97-run-ceiling.yml]
+
+permissions: {}
+
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Say which attempt this is
+        run: echo "attempt $GITHUB_RUN_ATTEMPT"
+  wait:
+    if: github.run_attempt != 1
+    runs-on: ubuntu-latest
+    environment: p97-wait
+    timeout-minutes: 5
+    steps:
+      - name: Say that the wait ended by an approval
+        run: echo "approved in attempt $GITHUB_RUN_ATTEMPT"
