@@ -1,0 +1,22 @@
+# P-108 (issue 2161 of combsmith/software-factory): on the later push, github-actions[bot] replies in the review thread
+# the Maintainer opened, by the review-comment reply endpoint, so the reply joins that thread. No action, no secret.
+name: p108-reply
+on:
+  push:
+    branches: ["trial/p-108"]
+    paths: [".github/workflows/p108-reply.yml"]
+permissions:
+  pull-requests: write
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reply in the thread of review comment 4974534887 on pull request 156
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api -X POST "repos/$GH_REPO/pulls/156/comments/4974534887/replies" \
+            -f body="P-108: a reply by github-actions[bot], on the later push. It should stay." \
+            --jq '"reply " + (.id|tostring) + " in_reply_to " + (.in_reply_to_id|tostring) + " commit " + .commit_id'
