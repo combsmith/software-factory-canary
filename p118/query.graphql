@@ -1,0 +1,11 @@
+query LaterClosing($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      closingIssuesReferences(first: 25) {
+        totalCount
+        pageInfo { hasNextPage }
+        nodes { number createdAt repository { nameWithOwner } labels(first: 50) { totalCount nodes { name } } }
+      }
+    }
+  }
+}
