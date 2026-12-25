@@ -1,0 +1,13 @@
+# Trial P-119 (software-factory, issue 2531): a scheduled caller named as the Factory's daily mutant run, so that the
+# Factory can record how GitHub lists its runs. It calls p119-called.yml, which fails on an odd run and passes on an
+# even one. It is granted nothing and holds no secret. Its job runs on the first four runs alone, and is skipped after,
+# so that it stops by itself if the trial is cut short; the trial disables it once it has read two runs.
+name: trial-p119-daily
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+permissions: {}
+jobs:
+  mutants:
+    if: github.run_number <= 4
+    uses: ./.github/workflows/p119-called.yml
