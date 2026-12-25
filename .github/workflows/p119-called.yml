@@ -1,0 +1,14 @@
+# Trial P-119 (software-factory, issue 2531): the workflow mutants-daily.yml calls. It fails when the caller's run
+# number is odd and passes when it is even. It checks nothing out, is granted nothing and holds no secret.
+name: trial-p119-called
+on: workflow_call
+permissions: {}
+jobs:
+  outcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail on an odd run, pass on an even one
+        env:
+          RUN: ${{ github.run_number }}
+        run: test $((RUN % 2)) -eq 0
