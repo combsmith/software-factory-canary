@@ -1,0 +1,27 @@
+# Platform trial P-122 (combsmith/software-factory#2657): the run a workflow_run of it follows. It
+# runs on a dispatch and on an hourly tick, holds no permission and reads no secret; `fail` makes it
+# conclude failure.
+name: p122-eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      fail:
+        description: Conclude failure
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 * * * *"
+
+permissions: {}
+
+jobs:
+  eval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: End as asked
+        env:
+          FAIL: ${{ inputs.fail }}
+        run: test "$FAIL" != "true"

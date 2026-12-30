@@ -1,0 +1,44 @@
+# Platform trial P-122 (combsmith/software-factory#2657): does a workflow_run of p122-eval carry the
+# run's head, and does a job of it naming main-only pass that environment's branch policy? `seen`
+# keeps what the event names, as an artifact; `gate` waits on the environment's reviewer, and the
+# trial cancels it unapproved. It holds no permission and reads no secret.
+name: p122-cut
+
+on:
+  workflow_run:
+    workflows: ["p122-eval"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  seen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Keep what the event names
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_PATH: ${{ github.event.workflow_run.path }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          python3 -c 'import json, os; keys = ["EVENT_NAME", "REF", "SHA", "RUN_ID", "RUN_EVENT", "RUN_CONCLUSION", "RUN_ATTEMPT", "RUN_PATH", "RUN_HEAD_SHA", "RUN_HEAD_BRANCH"]; print(json.dumps({k.lower(): os.environ[k] for k in keys}, sort_keys=True))' > seen.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p122-seen
+          path: seen.json
+  gate:
+    needs: seen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: main-only
+    steps:
+      - name: Say only that the job started
+        run: echo "started"
